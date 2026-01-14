@@ -1,126 +1,119 @@
-/* TailorGent — Starter SPA (hash routes)
-   Features:
-   - Shop (products) + Fabric Library
-   - Customiser flow (fabric + options + measurements profile)
-   - Measurement Profiles CRUD (localStorage)
-   - Cart drawer with line items
+/* DorziGhor — Starter SPA (hash routes)
+   - Men & Women tailoring
+   - Sylheti heritage section
+   - Measurement profiles include female-specific fields
+   - Cart + profiles stored in localStorage (demo)
 */
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 const LS_KEYS = {
-  profiles: "tg_measurement_profiles_v1",
-  cart: "tg_cart_v1",
-  lastCustom: "tg_last_custom_v1"
+  profiles: "dg_measurement_profiles_v2",
+  cart: "dg_cart_v2",
+  lastCustom: "dg_last_custom_v2"
 };
 
 const formatGBP = (n) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(n);
 
 const DATA = {
   products: [
-    {
-      id: "suit",
-      name: "Custom Suit",
-      basePrice: 280,
-      tags: ["Formal", "Wedding", "Office"],
-      options: {
-        Fit: ["Slim", "Regular", "Relaxed"],
-        Lapel: ["Notch", "Peak", "Shawl"],
-        Vent: ["Double", "Single", "No vent"],
-        Buttons: ["1", "2", "3"],
-        Lining: ["Standard", "Premium (+£20)"]
-      }
-    },
-    {
-      id: "blazer",
-      name: "Custom Blazer",
-      basePrice: 190,
-      tags: ["Smart casual", "Events"],
-      options: {
-        Fit: ["Slim", "Regular", "Relaxed"],
-        Lapel: ["Notch", "Peak"],
-        Buttons: ["1", "2"],
-        Pocket: ["Flap", "Jetted", "Patch"]
-      }
-    },
-    {
-      id: "shirt",
-      name: "Custom Shirt",
-      basePrice: 65,
-      tags: ["Everyday", "Office"],
-      options: {
-        Fit: ["Slim", "Regular", "Relaxed"],
-        Collar: ["Classic", "Cutaway", "Mandarin"],
-        Cuff: ["Single", "Double (French) (+£10)"],
-        Placket: ["Standard", "Hidden"]
-      }
-    },
-    {
-      id: "trouser",
-      name: "Custom Trousers",
-      basePrice: 85,
-      tags: ["Office", "Smart"],
-      options: {
-        Fit: ["Slim", "Regular", "Relaxed"],
-        Pleats: ["None", "Single", "Double"],
-        Hem: ["Standard", "Cuffed"],
-        Waistband: ["Standard", "Side adjusters (+£15)"]
-      }
-    }
+    // MEN
+    { id: "m_suit", name: "Men’s Custom Suit", basePrice: 280, tags: ["Men", "Formal", "Wedding"], gender: "Men",
+      options: { Fit: ["Slim", "Regular", "Relaxed"], Lapel: ["Notch", "Peak", "Shawl"], Vent: ["Double", "Single", "No vent"], Buttons: ["1","2","3"], Lining: ["Standard", "Premium (+£20)"] } },
+    { id: "m_shirt", name: "Men’s Custom Shirt", basePrice: 65, tags: ["Men", "Office", "Everyday"], gender: "Men",
+      options: { Fit: ["Slim","Regular","Relaxed"], Collar: ["Classic","Cutaway","Mandarin"], Cuff: ["Single","Double (French) (+£10)"], Placket: ["Standard","Hidden"] } },
+    { id: "m_panjabi", name: "Men’s Panjabi / Kurta", basePrice: 55, tags: ["Men", "Traditional", "Eid"], gender: "Men",
+      options: { Fit: ["Regular","Relaxed"], Collar: ["Band", "Classic"], Placket: ["Standard", "Hidden"], Length: ["Standard", "Long (+£8)"] } },
+
+    // WOMEN
+    { id: "w_blazer", name: "Women’s Custom Blazer", basePrice: 195, tags: ["Women", "Office", "Formal"], gender: "Women",
+      options: { Fit: ["Tailored","Regular","Relaxed"], Lapel: ["Notch","Peak"], Buttons: ["1","2"], Lining: ["Standard","Premium (+£20)"] } },
+    { id: "w_shirt", name: "Women’s Custom Shirt", basePrice: 68, tags: ["Women", "Office", "Everyday"], gender: "Women",
+      options: { Fit: ["Tailored","Regular","Relaxed"], Collar: ["Classic","Cutaway","Mandarin"], Cuff: ["Single","French (+£10)"], Placket: ["Standard","Hidden"] } },
+    { id: "w_kameez", name: "Women’s Salwar Kameez (Kameez)", basePrice: 75, tags: ["Women", "Traditional", "Festive"], gender: "Women",
+      options: { Fit: ["Regular","Relaxed"], Neckline: ["Round","V-neck","Boat"], Sleeve: ["Short","3/4","Full"], Length: ["Standard","Long (+£8)"] } },
+
+    // UNISEX
+    { id: "u_trouser", name: "Custom Trousers (Unisex)", basePrice: 85, tags: ["Unisex", "Office", "Smart"], gender: "Unisex",
+      options: { Fit: ["Slim","Regular","Relaxed"], Pleats: ["None","Single","Double"], Hem: ["Standard","Cuffed"], Waistband: ["Standard","Side adjusters (+£15)"] } },
   ],
+
   fabrics: [
-    { id: "WN204", name: "Navy Wool", material: "Wool", season: "All-season", tier: "Premium", add: 40, pattern: "Solid" },
-    { id: "GH112", name: "Grey Herringbone", material: "Wool", season: "Winter", tier: "Premium", add: 55, pattern: "Herringbone" },
-    { id: "BT305", name: "Black Linen", material: "Linen", season: "Summer", tier: "Standard", add: 20, pattern: "Solid" },
-    { id: "CN220", name: "Charcoal Twill", material: "Wool", season: "All-season", tier: "Luxury", add: 85, pattern: "Twill" },
-    { id: "OC110", name: "Oxford Cotton Blue", material: "Cotton", season: "All-season", tier: "Standard", add: 12, pattern: "Oxford" },
-    { id: "LN510", name: "Light Beige Linen", material: "Linen", season: "Summer", tier: "Premium", add: 35, pattern: "Solid" },
+    { id: "JAM101", name: "Jamdani Inspired Cotton", material: "Cotton", season: "All-season", tier: "Premium", add: 30, pattern: "Woven" },
+    { id: "MUS120", name: "Soft Muslin (Breathable)", material: "Cotton", season: "Summer", tier: "Standard", add: 12, pattern: "Solid" },
+    { id: "LIN210", name: "Sylhet Summer Linen", material: "Linen", season: "Summer", tier: "Premium", add: 35, pattern: "Solid" },
+    { id: "WOL330", name: "Navy Wool (Formal)", material: "Wool", season: "All-season", tier: "Premium", add: 45, pattern: "Solid" },
+    { id: "TWL402", name: "Charcoal Twill (Luxury)", material: "Wool", season: "All-season", tier: "Luxury", add: 85, pattern: "Twill" },
+    { id: "KHD090", name: "Khadi Texture Cotton", material: "Cotton", season: "All-season", tier: "Standard", add: 15, pattern: "Textured" },
   ]
 };
 
-/* ---------------------- storage helpers ---------------------- */
+/* ---------- storage helpers ---------- */
 function loadJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch { return fallback; }
 }
-function saveJSON(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
+function saveJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+/* ---------- profiles ---------- */
+function getProfiles() { return loadJSON(LS_KEYS.profiles, []); }
+function setProfiles(profiles) { saveJSON(LS_KEYS.profiles, profiles); }
+
+/* Migration: if older profiles exist from earlier version keys, you can optionally merge them here. */
+function ensureDefaultProfile() {
+  let profiles = getProfiles();
+
+  // If empty, create one default
+  if (profiles.length === 0) {
+    profiles = [seedProfile("My Default Profile", true)];
+    setProfiles(profiles);
+    return;
+  }
+
+  // Ensure schema fields exist (female-specific)
+  profiles = profiles.map(p => ({
+    ...p,
+    units: p.units || "cm",
+    isDefault: !!p.isDefault,
+    updatedAt: p.updatedAt || new Date().toISOString(),
+    measurements: {
+      ...seedMeasurements(),
+      ...(p.measurements || {})
+    }
+  }));
+
+  if (!profiles.some(p => p.isDefault)) profiles[0].isDefault = true;
+  setProfiles(profiles);
 }
 
-/* ---------------------- measurement profiles ---------------------- */
-function getProfiles() {
-  return loadJSON(LS_KEYS.profiles, []);
+function seedMeasurements() {
+  return {
+    // optional basics
+    height: "", weight: "",
+    // general
+    neck: "", chest: "", waistBody: "", shoulder: "", sleeve: "", bicep: "", wrist: "",
+    // female-specific
+    bust: "", underbust: "", highHip: "", dressLength: "",
+    // lower body
+    trouserWaist: "", hip: "", thigh: "", knee: "", ankle: "", outseam: "", inseam: "",
+    // outerwear optional
+    jacketLength: "",
+    // notes
+    notes: ""
+  };
 }
-function setProfiles(profiles) {
-  saveJSON(LS_KEYS.profiles, profiles);
+function seedProfile(name, isDefault=false) {
+  return {
+    id: crypto.randomUUID(),
+    name,
+    units: "cm",
+    isDefault,
+    updatedAt: new Date().toISOString(),
+    measurements: seedMeasurements()
+  };
 }
-function ensureDefaultProfile() {
-  const profiles = getProfiles();
-  if (profiles.length === 0) {
-    const seed = {
-      id: crypto.randomUUID(),
-      name: "My Default Profile",
-      units: "cm",
-      isDefault: true,
-      updatedAt: new Date().toISOString(),
-      measurements: {
-        height: "", weight: "",
-        neck: "", chest: "", waistBody: "", shoulder: "", sleeve: "", bicep: "", wrist: "",
-        trouserWaist: "", hip: "", thigh: "", knee: "", ankle: "", outseam: "", inseam: "",
-        jacketLength: "", notes: ""
-      }
-    };
-    setProfiles([seed]);
-  } else if (!profiles.some(p => p.isDefault)) {
-    profiles[0].isDefault = true;
-    setProfiles(profiles);
-  }
-}
+
 function setDefaultProfile(id) {
   const profiles = getProfiles().map(p => ({ ...p, isDefault: p.id === id }));
   setProfiles(profiles);
@@ -130,10 +123,7 @@ function upsertProfile(profile) {
   const idx = profiles.findIndex(p => p.id === profile.id);
   if (idx >= 0) profiles[idx] = profile;
   else profiles.unshift(profile);
-  // keep only one default
-  if (profile.isDefault) {
-    for (const p of profiles) if (p.id !== profile.id) p.isDefault = false;
-  }
+  if (profile.isDefault) profiles.forEach(p => { if (p.id !== profile.id) p.isDefault = false; });
   setProfiles(profiles);
 }
 function deleteProfile(id) {
@@ -142,14 +132,9 @@ function deleteProfile(id) {
   setProfiles(profiles);
 }
 
-/* ---------------------- cart ---------------------- */
-function getCart() {
-  return loadJSON(LS_KEYS.cart, []);
-}
-function setCart(cart) {
-  saveJSON(LS_KEYS.cart, cart);
-  updateCartBadge();
-}
+/* ---------- cart ---------- */
+function getCart() { return loadJSON(LS_KEYS.cart, []); }
+function setCart(cart) { saveJSON(LS_KEYS.cart, cart); updateCartBadge(); }
 function addToCart(item) {
   const cart = getCart();
   cart.unshift({ ...item, id: crypto.randomUUID(), qty: 1, addedAt: new Date().toISOString() });
@@ -167,11 +152,10 @@ function removeCartItem(itemId) {
   renderCart();
 }
 function cartSubtotal() {
-  const cart = getCart();
-  return cart.reduce((sum, i) => sum + (i.totalPrice * i.qty), 0);
+  return getCart().reduce((sum, i) => sum + (i.totalPrice * i.qty), 0);
 }
 
-/* ---------------------- routing ---------------------- */
+/* ---------- routing ---------- */
 function route() {
   const hash = location.hash || "#/";
   const path = hash.replace("#", "");
@@ -179,11 +163,9 @@ function route() {
 
   if (path === "/") renderHome();
   else if (path === "/shop") renderShop();
-  else if (path.startsWith("/customise/")) {
-    const id = path.split("/")[2];
-    renderCustomiser(id);
-  }
+  else if (path.startsWith("/customise/")) renderCustomiser(path.split("/")[2]);
   else if (path === "/fabrics") renderFabrics();
+  else if (path === "/heritage") renderHeritage();
   else if (path === "/how") renderHow();
   else if (path === "/measurements") renderMeasurements();
   else renderNotFound();
@@ -195,6 +177,7 @@ function highlightNav(path) {
     "/": "#/",
     "/shop": "#/shop",
     "/fabrics": "#/fabrics",
+    "/heritage": "#/heritage",
     "/how": "#/how",
     "/measurements": "#/measurements"
   };
@@ -204,7 +187,7 @@ function highlightNav(path) {
   if (el) el.classList.add("active");
 }
 
-/* ---------------------- render helpers ---------------------- */
+/* ---------- render helpers ---------- */
 function mount(html) {
   $("#app").innerHTML = html;
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -217,13 +200,13 @@ function productCard(p) {
       <div class="product-body">
         <div class="row between">
           <div>
-            <h3>${p.name}</h3>
-            <p class="muted small">From <strong>${formatGBP(p.basePrice)}</strong></p>
+            <h3>${escapeHtml(p.name)}</h3>
+            <p class="muted small">${escapeHtml(p.gender)} • From <strong>${formatGBP(p.basePrice)}</strong></p>
           </div>
           <span class="badge">Custom</span>
         </div>
         <div class="tagrow" style="margin:10px 0 12px;">
-          ${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}
+          ${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
         </div>
         <div class="row" style="justify-content:space-between;">
           <a class="secondary" href="#/customise/${p.id}">Customise</a>
@@ -241,16 +224,16 @@ function fabricCard(f) {
       <div class="fab-swatch"></div>
       <div class="fab-body">
         <div class="row between">
-          <h3>${f.name}</h3>
-          <span class="badge">${f.id}</span>
+          <h3>${escapeHtml(f.name)}</h3>
+          <span class="badge">${escapeHtml(f.id)}</span>
         </div>
         <div class="fab-meta">
-          <span>${meta}</span>
-          <span>Tier: <strong>${f.tier}</strong></span>
+          <span>${escapeHtml(meta)}</span>
+          <span>Tier: <strong>${escapeHtml(f.tier)}</strong></span>
           <span>Add: <strong>${formatGBP(f.add)}</strong></span>
         </div>
         <div class="row" style="margin-top:10px; justify-content:space-between;">
-          <span class="muted small">Best for: ${f.material === "Linen" ? "Summer" : "All-year"} </span>
+          <span class="muted small">Suggested: ${f.material === "Wool" ? "Formal" : "Everyday"}</span>
           <a class="ghost" href="#/shop">Use in order</a>
         </div>
       </div>
@@ -258,35 +241,37 @@ function fabricCard(f) {
   `;
 }
 
-/* ---------------------- pages ---------------------- */
+/* ---------- pages ---------- */
 function renderHome() {
   const featured = DATA.products.slice(0, 4).map(productCard).join("");
+
   mount(`
     <section class="hero">
       <div class="hero-left">
         <div class="overlay">
           <div>
-            <div class="eyebrow"><span class="pill">New</span> Made-to-measure online</div>
-            <h1>Tailored for you.<br/>Fabric you choose.</h1>
-            <p>Pick a garment, browse fabrics, enter measurements (or save a profile). We stitch, quality check, and deliver.</p>
+            <div class="eyebrow"><span class="pill">DorziGhor</span> Order online • No shop visits</div>
+            <h1>Custom tailoring,<br/>now digital.</h1>
+            <p>Choose fabric, pattern and style, share your measurements — we tailor for <strong>men & women</strong> and deliver. Inspired by Sylhet, Bangladesh.</p>
             <div class="hero-actions">
               <a class="primary" href="#/shop">Start customising</a>
               <a class="secondary" href="#/fabrics">Browse fabrics</a>
               <a class="ghost" href="#/measurements">Save measurements</a>
             </div>
           </div>
+
           <div class="steps">
             <div class="step">
-              <strong>1) Choose style</strong>
-              <small>Suit, blazer, shirt, trousers.</small>
+              <strong>1) Choose</strong>
+              <small>Men, Women & Traditional</small>
             </div>
             <div class="step">
-              <strong>2) Select fabric</strong>
-              <small>Filter by material, tier & season.</small>
+              <strong>2) Fabric</strong>
+              <small>Library with codes & tiers</small>
             </div>
             <div class="step">
-              <strong>3) Add measurements</strong>
-              <small>Save a profile for future orders.</small>
+              <strong>3) Sizes</strong>
+              <small>Save profiles and reorder fast</small>
             </div>
           </div>
         </div>
@@ -296,22 +281,22 @@ function renderHome() {
         <div class="card kpi">
           <div class="dot"></div>
           <div>
-            <h3>Measurement profiles</h3>
-            <p class="muted small">Store multiple fits: “Office”, “Wedding”, “Casual”.</p>
+            <h3>One profile, many outfits</h3>
+            <p class="muted small">Save “Office”, “Wedding”, “Eid”, “Casual”.</p>
+          </div>
+        </div>
+        <div class="card kpi">
+          <div class="dot" style="background:var(--river)"></div>
+          <div>
+            <h3>Sylheti touch</h3>
+            <p class="muted small">A refined heritage identity — modern, not crowded.</p>
           </div>
         </div>
         <div class="card kpi">
           <div class="dot" style="background:var(--accent)"></div>
           <div>
-            <h3>Clear order summary</h3>
-            <p class="muted small">Fabric code + options + measurements shown before checkout.</p>
-          </div>
-        </div>
-        <div class="card kpi">
-          <div class="dot" style="background:#333"></div>
-          <div>
-            <h3>Tailor sheet (admin)</h3>
-            <p class="muted small">Print-ready layout for cutting & sewing.</p>
+            <h3>Fast, transparent orders</h3>
+            <p class="muted small">Fabric code + options + measurements summary.</p>
           </div>
         </div>
       </div>
@@ -319,8 +304,8 @@ function renderHome() {
 
     <div class="section-head" style="margin-top:18px;">
       <div>
-        <h2>Featured garments</h2>
-        <p class="muted">Start with a garment and customise everything.</p>
+        <h2>Featured</h2>
+        <p class="muted">Men’s and women’s custom tailoring — start here.</p>
       </div>
       <a class="ghost" href="#/shop">View all</a>
     </div>
@@ -331,14 +316,23 @@ function renderHome() {
 
     <div class="section-head" style="margin-top:18px;">
       <div>
-        <h2>Fabric spotlight</h2>
-        <p class="muted">Premium picks for the season.</p>
+        <h2>From Sylhet, for the world</h2>
+        <p class="muted">Heritage-inspired craft, built for modern online ordering.</p>
       </div>
-      <a class="ghost" href="#/fabrics">Open library</a>
+      <a class="ghost" href="#/heritage">Explore heritage</a>
     </div>
 
-    <section class="grid three">
-      ${DATA.fabrics.slice(0, 3).map(fabricCard).join("")}
+    <section class="grid two">
+      <div class="card pad">
+        <h3>Why DorziGhor?</h3>
+        <p class="muted">We’re modernising tailoring: no shop visits, no confusion — just fabric selection, precise sizing, and doorstep delivery.</p>
+        <div class="notice"><strong>Brand promise:</strong> clean process, consistent fit, transparent pricing.</div>
+      </div>
+      <div class="card pad">
+        <h3>Ethical advantage</h3>
+        <p class="muted">We can price competitively by optimising production in Bangladesh — while aiming for fair, respectful working standards and consistent quality control.</p>
+        <p class="tiny muted">Tip: on your site, position this as “efficient production + skilled craft” rather than “cheap labour”.</p>
+      </div>
     </section>
   `);
 
@@ -348,11 +342,11 @@ function renderHome() {
       const f = DATA.fabrics[0];
       const profiles = getProfiles();
       const def = profiles.find(p => p.isDefault) || profiles[0];
-
       const total = p.basePrice + f.add;
       addToCart({
         productId: p.id,
         productName: p.name,
+        gender: p.gender,
         fabricId: f.id,
         fabricName: f.name,
         options: {},
@@ -369,10 +363,16 @@ function renderShop() {
     <div class="section-head">
       <div>
         <h2>Shop</h2>
-        <p class="muted">Choose a garment to start customising.</p>
+        <p class="muted">Filter by Men, Women, or Unisex — then customise.</p>
       </div>
-      <div class="filters" style="min-width:260px;">
-        <input class="input" id="shopSearch" placeholder="Search garments..." />
+      <div class="filters" style="min-width:420px;">
+        <select id="genderFilter" style="max-width:160px;">
+          <option value="">All</option>
+          <option value="Men">Men</option>
+          <option value="Women">Women</option>
+          <option value="Unisex">Unisex</option>
+        </select>
+        <input class="input" id="shopSearch" placeholder="Search e.g. blazer, kameez, suit..." />
       </div>
     </div>
 
@@ -381,38 +381,52 @@ function renderShop() {
     </section>
 
     <div class="notice" style="margin-top:16px;">
-      <strong>Tip:</strong> Save your measurements once in <a href="#/measurements"><u>My Measurements</u></a> for faster checkout.
+      <strong>Tip:</strong> Save your measurements once in <a href="#/measurements"><u>My Measurements</u></a> for faster ordering.
     </div>
   `);
 
   const grid = $("#shopGrid");
   const search = $("#shopSearch");
+  const gender = $("#genderFilter");
 
-  search.addEventListener("input", () => {
+  function apply() {
     const q = search.value.trim().toLowerCase();
-    const filtered = DATA.products.filter(p => p.name.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q)));
-    grid.innerHTML = filtered.map(productCard).join("") || `<div class="card pad"><p class="muted">No matching garments.</p></div>`;
-  });
+    const g = gender.value;
+    const filtered = DATA.products.filter(p => {
+      const text = `${p.name} ${p.gender} ${p.tags.join(" ")}`.toLowerCase();
+      const okQ = !q || text.includes(q);
+      const okG = !g || p.gender === g;
+      return okQ && okG;
+    });
+    grid.innerHTML = filtered.map(productCard).join("") || `<div class="card pad"><p class="muted">No matching items.</p></div>`;
 
-  $$("[data-quick]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const p = DATA.products.find(x => x.id === btn.dataset.quick);
-      const f = DATA.fabrics[0];
-      const profiles = getProfiles();
-      const def = profiles.find(p => p.isDefault) || profiles[0];
-      const total = p.basePrice + f.add;
-      addToCart({
-        productId: p.id,
-        productName: p.name,
-        fabricId: f.id,
-        fabricName: f.name,
-        options: {},
-        measurementProfileId: def?.id || null,
-        measurementProfileName: def?.name || "Not set",
-        totalPrice: total
+    // rebind quick add
+    $$("[data-quick]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = DATA.products.find(x => x.id === btn.dataset.quick);
+        const f = DATA.fabrics[0];
+        const def = (getProfiles().find(p => p.isDefault) || getProfiles()[0]);
+        const total = p.basePrice + f.add;
+        addToCart({
+          productId: p.id,
+          productName: p.name,
+          gender: p.gender,
+          fabricId: f.id,
+          fabricName: f.name,
+          options: {},
+          measurementProfileId: def?.id || null,
+          measurementProfileName: def?.name || "Not set",
+          totalPrice: total
+        });
       });
     });
-  });
+  }
+
+  search.addEventListener("input", apply);
+  gender.addEventListener("change", apply);
+
+  // initial bind
+  apply();
 }
 
 function renderFabrics() {
@@ -420,7 +434,7 @@ function renderFabrics() {
     <div class="section-head">
       <div>
         <h2>Fabric Library</h2>
-        <p class="muted">Filter fabrics by material, pattern, tier and season.</p>
+        <p class="muted">Choose fabric by material, tier and season.</p>
       </div>
       <a class="ghost" href="#/shop">Start an order</a>
     </div>
@@ -429,21 +443,21 @@ function renderFabrics() {
       <div class="grid two">
         <div class="stack">
           <label>Search</label>
-          <input class="input" id="fabSearch" placeholder="e.g. navy, linen, herringbone..." />
+          <input class="input" id="fabSearch" placeholder="e.g. jamdani, wool, linen..." />
         </div>
         <div class="grid two">
           <div class="stack">
             <label>Material</label>
             <select id="fabMaterial">
               <option value="">All</option>
-              ${Array.from(new Set(DATA.fabrics.map(f => f.material))).map(m => `<option>${m}</option>`).join("")}
+              ${Array.from(new Set(DATA.fabrics.map(f => f.material))).map(m => `<option>${escapeHtml(m)}</option>`).join("")}
             </select>
           </div>
           <div class="stack">
             <label>Tier</label>
             <select id="fabTier">
               <option value="">All</option>
-              ${Array.from(new Set(DATA.fabrics.map(f => f.tier))).map(t => `<option>${t}</option>`).join("")}
+              ${Array.from(new Set(DATA.fabrics.map(f => f.tier))).map(t => `<option>${escapeHtml(t)}</option>`).join("")}
             </select>
           </div>
         </div>
@@ -466,10 +480,7 @@ function renderFabrics() {
     const t = tier.value;
     const filtered = DATA.fabrics.filter(f => {
       const text = `${f.id} ${f.name} ${f.material} ${f.pattern} ${f.season} ${f.tier}`.toLowerCase();
-      const okTerm = !term || text.includes(term);
-      const okMat = !m || f.material === m;
-      const okTier = !t || f.tier === t;
-      return okTerm && okMat && okTier;
+      return (!term || text.includes(term)) && (!m || f.material === m) && (!t || f.tier === t);
     });
     grid.innerHTML = filtered.map(fabricCard).join("") || `<div class="card pad"><p class="muted">No fabrics found.</p></div>`;
   }
@@ -479,12 +490,51 @@ function renderFabrics() {
   tier.addEventListener("change", apply);
 }
 
+function renderHeritage() {
+  mount(`
+    <div class="section-head">
+      <div>
+        <h2>Sylheti Heritage</h2>
+        <p class="muted">A quiet, premium homage — not loud, not busy.</p>
+      </div>
+      <a class="ghost" href="#/shop">Shop now</a>
+    </div>
+
+    <section class="grid two">
+      <div class="card pad">
+        <h3>Why “DorziGhor”?</h3>
+        <p class="muted">“Dorzi” means tailor. “Ghor” means home. DorziGhor is the home of tailoring — now online.</p>
+        <hr/>
+        <h3>Design language</h3>
+        <p class="muted">Tea-garden greens, jamdani-gold accents, and a subtle woven texture reflect Sylhet without turning the website into a “poster”.</p>
+      </div>
+
+      <div class="card pad">
+        <h3>Digital tailoring revolution</h3>
+        <p class="muted">We’re modernising the old norm: you don’t need to visit physical shops. Choose fabric, pick options, share measurements — we craft and deliver.</p>
+        <div class="notice"><strong>Trust builder idea:</strong> add “Quality Control” page + “Tailor Sheet” previews + real customer before/after photos (later).</div>
+      </div>
+    </section>
+
+    <section class="card pad" style="margin-top:16px;">
+      <h3>How to communicate your cost advantage (smartly)</h3>
+      <p class="muted">Instead of saying “low labour cost”, frame it as:</p>
+      <ul class="muted small">
+        <li><strong>Efficient production in Bangladesh</strong> + skilled craftsmanship</li>
+        <li><strong>Direct-to-customer</strong> (no expensive retail shops)</li>
+        <li><strong>Transparent pricing</strong> (fabric tier + tailoring)</li>
+      </ul>
+      <p class="tiny muted">This sounds premium and ethical — and builds trust.</p>
+    </section>
+  `);
+}
+
 function renderHow() {
   mount(`
     <div class="section-head">
       <div>
         <h2>How it works</h2>
-        <p class="muted">Simple steps — from choosing fabric to delivery.</p>
+        <p class="muted">Order from anywhere — we tailor in-house and deliver.</p>
       </div>
       <a class="ghost" href="#/shop">Start customising</a>
     </div>
@@ -492,30 +542,30 @@ function renderHow() {
     <section class="grid two">
       <div class="card pad">
         <h3>1) Choose garment</h3>
-        <p class="muted">Pick suit, blazer, shirt or trousers and select your style options.</p>
+        <p class="muted">Men, Women, Traditional and Unisex options.</p>
         <hr/>
         <h3>2) Choose fabric</h3>
-        <p class="muted">Use our fabric library. Each fabric has a code and tier pricing.</p>
+        <p class="muted">Each fabric has a code and tier pricing for transparency.</p>
         <hr/>
-        <h3>3) Add measurements</h3>
-        <p class="muted">Enter once and save as a profile. Reuse anytime for future orders.</p>
+        <h3>3) Enter measurements</h3>
+        <p class="muted">Use a saved profile or enter manually. Female-specific fields included where needed.</p>
       </div>
 
       <div class="card pad">
-        <h3>4) We tailor & quality check</h3>
-        <p class="muted">Your order generates a “tailor sheet” with all details for cutting & sewing.</p>
+        <h3>4) Tailor & QC</h3>
+        <p class="muted">Every order generates a “tailor sheet” with all selections for cutting & stitching.</p>
         <hr/>
-        <h3>5) Delivery & alterations</h3>
-        <p class="muted">We deliver. If you need minor adjustments, contact us with your order number (demo).</p>
-
+        <h3>5) Delivery</h3>
+        <p class="muted">We deliver to your door. (In a real build: tracking + status updates.)</p>
         <div class="notice" style="margin-top:14px;">
-          <strong>Measurements tip:</strong> Don’t guess. Use a soft tape measure and follow the guide on the measurements page.
+          <strong>Best practice:</strong> Add a video measurement guide + alteration policy to increase confidence.
         </div>
       </div>
     </section>
   `);
 }
 
+/* ---------- Measurements page ---------- */
 function renderMeasurements() {
   const profiles = getProfiles();
   const defaultId = profiles.find(p => p.isDefault)?.id;
@@ -524,7 +574,7 @@ function renderMeasurements() {
     <div class="section-head">
       <div>
         <h2>My Measurements</h2>
-        <p class="muted">Save multiple profiles. Choose one during customising.</p>
+        <p class="muted">Save multiple profiles for men & women tailoring.</p>
       </div>
       <button class="primary" id="btnNewProfile">Add new profile</button>
     </div>
@@ -538,7 +588,7 @@ function renderMeasurements() {
               <div class="row between">
                 <div>
                   <strong>${escapeHtml(p.name)}</strong>
-                  <div class="muted small">Units: ${p.units} • Updated: ${new Date(p.updatedAt).toLocaleDateString("en-GB")}</div>
+                  <div class="muted small">Units: ${escapeHtml(p.units)} • Updated: ${new Date(p.updatedAt).toLocaleDateString("en-GB")}</div>
                 </div>
                 <div class="row">
                   ${p.isDefault ? `<span class="badge">Default</span>` : `<button class="ghost" data-make-default="${p.id}">Set default</button>`}
@@ -555,10 +605,10 @@ function renderMeasurements() {
 
       <div class="card pad" id="profileEditor">
         <h3 id="editorTitle">Create / Edit profile</h3>
-        <p class="muted small">Fill what you know. You can update later.</p>
+        <p class="muted small">Fill what you know — update anytime.</p>
         <hr/>
         <div class="notice">
-          <strong>Privacy:</strong> Profiles are stored securely in your browser for this demo. In a real build, this is stored in your user account database.
+          <strong>Privacy (demo):</strong> Stored in your browser. Real DorziGhor would store securely in your account.
         </div>
         <div style="margin-top:12px;" id="editorBody">
           <p class="muted">Select a profile to edit, or click “Add new profile”.</p>
@@ -567,7 +617,6 @@ function renderMeasurements() {
     </section>
   `);
 
-  // bindings
   $("#btnNewProfile").addEventListener("click", () => openProfileEditor(null));
 
   $$("[data-make-default]").forEach(b => b.addEventListener("click", () => {
@@ -582,40 +631,27 @@ function renderMeasurements() {
 
   $$("[data-delete]").forEach(b => b.addEventListener("click", () => {
     const id = b.dataset.delete;
-    const ok = confirm("Delete this profile?");
-    if (!ok) return;
+    if (!confirm("Delete this profile?")) return;
     deleteProfile(id);
     renderMeasurements();
   }));
 
-  // If no edit yet, open default profile
   const def = profiles.find(p => p.id === defaultId) || profiles[0];
   if (def) openProfileEditor(def);
 }
 
 function openProfileEditor(profileOrNull) {
   const isNew = !profileOrNull;
-  const profile = profileOrNull || {
-    id: crypto.randomUUID(),
-    name: "",
-    units: "cm",
-    isDefault: false,
-    updatedAt: new Date().toISOString(),
-    measurements: {
-      height: "", weight: "",
-      neck: "", chest: "", waistBody: "", shoulder: "", sleeve: "", bicep: "", wrist: "",
-      trouserWaist: "", hip: "", thigh: "", knee: "", ankle: "", outseam: "", inseam: "",
-      jacketLength: "", notes: ""
-    }
-  };
+  const profile = profileOrNull || seedProfile("", false);
 
   $("#editorTitle").textContent = isNew ? "Add new profile" : `Edit: ${profile.name}`;
+
   $("#editorBody").innerHTML = `
     <form id="profileForm" class="stack">
       <div class="form-grid">
         <div class="stack">
           <label>Profile name *</label>
-          <input class="input" name="name" required value="${escapeAttr(profile.name)}" placeholder="e.g. Wedding Suit 2026" />
+          <input class="input" name="name" required value="${escapeAttr(profile.name)}" placeholder="e.g. Wedding Outfit 2026" />
         </div>
         <div class="stack">
           <label>Units</label>
@@ -627,8 +663,7 @@ function openProfileEditor(profileOrNull) {
       </div>
 
       <hr/>
-
-      <h3>Upper body</h3>
+      <h3>Upper body (general)</h3>
       <div class="form-grid">
         ${field("Neck", "neck", profile)}
         ${field("Chest", "chest", profile)}
@@ -641,7 +676,15 @@ function openProfileEditor(profileOrNull) {
       </div>
 
       <hr/>
+      <h3>Women-specific (optional)</h3>
+      <div class="form-grid">
+        ${field("Bust", "bust", profile)}
+        ${field("Underbust", "underbust", profile)}
+        ${field("High hip", "highHip", profile)}
+        ${field("Dress/Kameez length", "dressLength", profile)}
+      </div>
 
+      <hr/>
       <h3>Lower body</h3>
       <div class="form-grid">
         ${field("Trouser waist", "trouserWaist", profile)}
@@ -657,7 +700,7 @@ function openProfileEditor(profileOrNull) {
 
       <div class="stack">
         <label>Notes / fit preference</label>
-        <textarea class="input" name="notes" rows="3" placeholder="e.g. I prefer a relaxed fit around shoulders...">${escapeHtml(profile.measurements.notes || "")}</textarea>
+        <textarea class="input" name="notes" rows="3" placeholder="e.g. prefer relaxed shoulders, modest fit...">${escapeHtml(profile.measurements.notes || "")}</textarea>
       </div>
 
       <div class="row between">
@@ -671,7 +714,7 @@ function openProfileEditor(profileOrNull) {
         </div>
       </div>
 
-      <p class="tiny muted">Tip: enter numbers only. Units are saved per profile.</p>
+      <p class="tiny muted">Tip: use numbers only. Units are saved per profile.</p>
     </form>
   `;
 
@@ -688,6 +731,7 @@ function openProfileEditor(profileOrNull) {
       isDefault: !!fd.get("isDefault"),
       updatedAt: new Date().toISOString(),
       measurements: {
+        ...seedMeasurements(),
         ...profile.measurements,
         height: sanitizeNumber(fd.get("height")),
         weight: sanitizeNumber(fd.get("weight")),
@@ -698,6 +742,10 @@ function openProfileEditor(profileOrNull) {
         sleeve: sanitizeNumber(fd.get("sleeve")),
         bicep: sanitizeNumber(fd.get("bicep")),
         wrist: sanitizeNumber(fd.get("wrist")),
+        bust: sanitizeNumber(fd.get("bust")),
+        underbust: sanitizeNumber(fd.get("underbust")),
+        highHip: sanitizeNumber(fd.get("highHip")),
+        dressLength: sanitizeNumber(fd.get("dressLength")),
         trouserWaist: sanitizeNumber(fd.get("trouserWaist")),
         hip: sanitizeNumber(fd.get("hip")),
         thigh: sanitizeNumber(fd.get("thigh")),
@@ -710,11 +758,7 @@ function openProfileEditor(profileOrNull) {
       }
     };
 
-    if (!updated.name) {
-      alert("Profile name is required.");
-      return;
-    }
-
+    if (!updated.name) { alert("Profile name is required."); return; }
     upsertProfile(updated);
     renderMeasurements();
   });
@@ -724,8 +768,8 @@ function field(labelText, key, profile) {
   const val = profile.measurements[key] ?? "";
   return `
     <div class="stack">
-      <label>${labelText}</label>
-      <input class="input" name="${key}" value="${escapeAttr(val)}" inputmode="decimal" placeholder="e.g. 102" />
+      <label>${escapeHtml(labelText)}</label>
+      <input class="input" name="${escapeAttr(key)}" value="${escapeAttr(val)}" inputmode="decimal" placeholder="e.g. 102" />
     </div>
   `;
 }
@@ -733,41 +777,35 @@ function field(labelText, key, profile) {
 function sanitizeNumber(v) {
   const s = String(v ?? "").trim();
   if (!s) return "";
-  // allow decimals
   const cleaned = s.replace(/[^\d.]/g, "");
-  // avoid multiple dots
   const parts = cleaned.split(".");
   if (parts.length > 2) return parts[0] + "." + parts.slice(1).join("");
   return cleaned;
 }
 
+/* ---------- Customiser ---------- */
 function renderCustomiser(productId) {
   const p = DATA.products.find(x => x.id === productId);
   if (!p) return renderNotFound();
 
   const profiles = getProfiles();
   const def = profiles.find(x => x.isDefault) || profiles[0];
-
   const last = loadJSON(LS_KEYS.lastCustom, null);
   const preselect = (last && last.productId === productId) ? last : null;
 
-  // State
   const state = {
     productId: p.id,
     fabricId: preselect?.fabricId || DATA.fabrics[0].id,
     options: preselect?.options || {},
     measurementProfileId: preselect?.measurementProfileId || (def?.id || ""),
-    measurementMode: "profile", // profile | manual | later
-    manual: preselect?.manual || {
-      units: def?.units || "cm",
-      values: {}
-    }
+    measurementMode: "profile",
+    manual: preselect?.manual || { units: def?.units || "cm", values: {} }
   };
 
   mount(`
     <div class="section-head">
       <div>
-        <h2>${p.name}</h2>
+        <h2>${escapeHtml(p.name)}</h2>
         <p class="muted">Select fabric, style options, and add measurements.</p>
       </div>
       <a class="ghost" href="#/shop">Back to shop</a>
@@ -776,8 +814,8 @@ function renderCustomiser(productId) {
     <section class="customiser">
       <div class="card pad">
         <div class="stepper">
-          <span class="chip active"><strong>1</strong> Select fabric</span>
-          <span class="chip active"><strong>2</strong> Choose style</span>
+          <span class="chip active"><strong>1</strong> Fabric</span>
+          <span class="chip active"><strong>2</strong> Style</span>
           <span class="chip active"><strong>3</strong> Measurements</span>
         </div>
 
@@ -787,8 +825,8 @@ function renderCustomiser(productId) {
             <label>Choose a fabric</label>
             <select id="fabricSelect">
               ${DATA.fabrics.map(f => `
-                <option value="${f.id}" ${f.id === state.fabricId ? "selected" : ""}>
-                  ${f.name} (${f.id}) — +${formatGBP(f.add)}
+                <option value="${escapeAttr(f.id)}" ${f.id === state.fabricId ? "selected" : ""}>
+                  ${escapeHtml(f.name)} (${escapeHtml(f.id)}) — +${formatGBP(f.add)}
                 </option>
               `).join("")}
             </select>
@@ -812,7 +850,6 @@ function renderCustomiser(productId) {
             <label class="row" style="gap:10px;"><input type="radio" name="mm" value="manual"/> <span>Enter manually</span></label>
             <label class="row" style="gap:10px;"><input type="radio" name="mm" value="later"/> <span>I’ll send later</span></label>
           </div>
-
           <div id="measurementsArea" style="margin-top:12px;"></div>
         </div>
       </div>
@@ -823,18 +860,18 @@ function renderCustomiser(productId) {
         <hr/>
         <button class="primary" id="btnAddToCart">Add to cart</button>
         <button class="ghost" id="btnSaveDraft">Save draft</button>
-        <p class="tiny muted">Draft saves your current selections in your browser.</p>
+        <p class="tiny muted">Draft saves your selections in your browser.</p>
       </aside>
     </section>
   `);
 
-  // Render options
+  // options
   const optionsGrid = $("#optionsGrid");
   optionsGrid.innerHTML = Object.entries(p.options).map(([group, values]) => {
     const current = state.options[group] || values[0];
     return `
       <div class="stack">
-        <label>${group}</label>
+        <label>${escapeHtml(group)}</label>
         <select data-opt="${escapeAttr(group)}">
           ${values.map(v => `<option ${v === current ? "selected" : ""}>${escapeHtml(v)}</option>`).join("")}
         </select>
@@ -849,17 +886,17 @@ function renderCustomiser(productId) {
     });
   });
 
-  // Fabric summary
+  // fabric summary
   const fabricSelect = $("#fabricSelect");
   function updateFabricSummary() {
     const f = DATA.fabrics.find(x => x.id === state.fabricId);
     $("#fabricSummary").innerHTML = `
       <div class="row between">
-        <strong>${f.name}</strong>
-        <span class="badge">${f.id}</span>
+        <strong>${escapeHtml(f.name)}</strong>
+        <span class="badge">${escapeHtml(f.id)}</span>
       </div>
-      <div class="muted small">${f.material} • ${f.pattern} • ${f.season}</div>
-      <div class="muted small">Tier: <strong>${f.tier}</strong> • Add: <strong>${formatGBP(f.add)}</strong></div>
+      <div class="muted small">${escapeHtml(f.material)} • ${escapeHtml(f.pattern)} • ${escapeHtml(f.season)}</div>
+      <div class="muted small">Tier: <strong>${escapeHtml(f.tier)}</strong> • Add: <strong>${formatGBP(f.add)}</strong></div>
     `;
   }
   fabricSelect.addEventListener("change", () => {
@@ -869,8 +906,19 @@ function renderCustomiser(productId) {
   });
   updateFabricSummary();
 
-  // Measurements area
+  // measurements
   const area = $("#measurementsArea");
+
+  function manualField(label, key) {
+    const val = state.manual.values[key] || "";
+    return `
+      <div class="stack">
+        <label>${escapeHtml(label)}</label>
+        <input class="input" data-mfield="${escapeAttr(key)}" value="${escapeAttr(val)}" inputmode="decimal" placeholder="e.g. 102" />
+      </div>
+    `;
+  }
+
   function renderMeasurementsArea() {
     const mode = state.measurementMode;
 
@@ -882,8 +930,8 @@ function renderCustomiser(productId) {
             <label>Select profile</label>
             <select id="profileSelect">
               ${profiles.map(pr => `
-                <option value="${pr.id}" ${pr.id === state.measurementProfileId ? "selected" : ""}>
-                  ${escapeHtml(pr.name)} ${pr.isDefault ? "(Default)" : ""} — ${pr.units}
+                <option value="${escapeAttr(pr.id)}" ${pr.id === state.measurementProfileId ? "selected" : ""}>
+                  ${escapeHtml(pr.name)} ${pr.isDefault ? "(Default)" : ""} — ${escapeHtml(pr.units)}
                 </option>
               `).join("")}
             </select>
@@ -894,7 +942,7 @@ function renderCustomiser(productId) {
           </div>
         </div>
         <div class="notice" style="margin-top:12px;">
-          Using your saved profile speeds up checkout and keeps sizes consistent.
+          DorziGhor tip: save profiles for different outfits (Office / Wedding / Traditional).
         </div>
       `;
       $("#profileSelect")?.addEventListener("change", (e) => {
@@ -907,8 +955,8 @@ function renderCustomiser(productId) {
     if (mode === "later") {
       area.innerHTML = `
         <div class="notice">
-          <strong>No problem.</strong> Place the order now and send measurements later via your account or WhatsApp (real build).
-          For this demo, the cart will mark “Measurements pending”.
+          <strong>No worries.</strong> Place your order now and send measurements later.
+          Your cart will show “Measurements pending”.
         </div>
       `;
       return;
@@ -926,27 +974,40 @@ function renderCustomiser(productId) {
         </div>
         <div class="stack">
           <label>Save as profile (optional)</label>
-          <input class="input" id="manualProfileName" placeholder="e.g. Shirt Fit Jan 2026" />
+          <input class="input" id="manualProfileName" placeholder="e.g. Women Blazer Jan 2026" />
         </div>
       </div>
 
-      <div class="form-grid" style="margin-top:12px;">
+      <hr/>
+
+      <h3 style="margin:0 0 8px;">Key measurements</h3>
+      <div class="form-grid">
         ${manualField("Neck", "neck")}
         ${manualField("Chest", "chest")}
         ${manualField("Waist", "waistBody")}
         ${manualField("Shoulder", "shoulder")}
         ${manualField("Sleeve", "sleeve")}
-        ${manualField("Trouser waist", "trouserWaist")}
         ${manualField("Hip", "hip")}
         ${manualField("Inseam", "inseam")}
+        ${manualField("Outseam", "outseam")}
+      </div>
+
+      <hr/>
+
+      <h3 style="margin:0 0 8px;">Women-specific (optional)</h3>
+      <div class="form-grid">
+        ${manualField("Bust", "bust")}
+        ${manualField("Underbust", "underbust")}
+        ${manualField("Dress/Kameez length", "dressLength")}
+        ${manualField("High hip", "highHip")}
       </div>
 
       <div class="stack" style="margin-top:12px;">
         <label>Notes</label>
-        <textarea class="input" id="manualNotes" rows="3" placeholder="e.g. prefer slim fit, slightly longer sleeves"></textarea>
+        <textarea class="input" id="manualNotes" rows="3" placeholder="e.g. modest fit, slightly longer sleeves..."></textarea>
       </div>
 
-      <p class="tiny muted">You can enter only the key measurements and add notes.</p>
+      <p class="tiny muted">Enter what you know; add notes for tailoring preference.</p>
     `;
 
     $("#manualUnits").addEventListener("change", (e) => {
@@ -967,16 +1028,6 @@ function renderCustomiser(productId) {
     });
   }
 
-  function manualField(labelText, key) {
-    const val = state.manual.values[key] || "";
-    return `
-      <div class="stack">
-        <label>${labelText}</label>
-        <input class="input" data-mfield="${key}" value="${escapeAttr(val)}" inputmode="decimal" placeholder="e.g. 102" />
-      </div>
-    `;
-  }
-
   $$("input[name='mm']").forEach(r => {
     r.addEventListener("change", () => {
       state.measurementMode = r.value;
@@ -987,11 +1038,9 @@ function renderCustomiser(productId) {
 
   renderMeasurementsArea();
 
-  // Summary calc
   function calcTotal() {
     const f = DATA.fabrics.find(x => x.id === state.fabricId);
     let add = 0;
-    // simple upcharges parsing
     Object.values(state.options).forEach(v => {
       const m = String(v).match(/\(\+£(\d+)\)/);
       if (m) add += Number(m[1]);
@@ -1002,8 +1051,7 @@ function renderCustomiser(productId) {
   function resolveMeasurementLabel() {
     if (state.measurementMode === "later") return "Measurements pending";
     if (state.measurementMode === "manual") return `Manual entry (${state.manual.units})`;
-    const profiles = getProfiles();
-    const pr = profiles.find(x => x.id === state.measurementProfileId);
+    const pr = getProfiles().find(x => x.id === state.measurementProfileId);
     return pr ? `${pr.name} (${pr.units})` : "Not set";
   }
 
@@ -1015,6 +1063,10 @@ function renderCustomiser(productId) {
       .join("");
 
     $("#summaryBox").innerHTML = `
+      <div class="row between">
+        <span class="muted">Garment</span>
+        <strong>${escapeHtml(p.gender)}</strong>
+      </div>
       <div class="row between">
         <span class="muted">Base</span>
         <strong>${formatGBP(p.basePrice)}</strong>
@@ -1070,37 +1122,16 @@ function renderCustomiser(productId) {
       measurementProfileId = pr ? pr.id : null;
     } else if (state.measurementMode === "manual") {
       measurementProfileName = `Manual (${state.manual.units})`;
-      manualSnapshot = {
-        units: state.manual.units,
-        values: state.manual.values
-      };
+      manualSnapshot = { units: state.manual.units, values: state.manual.values };
 
       const name = ($("#manualProfileName")?.value || "").trim();
       if (name) {
-        // save manual as a profile automatically (optional)
-        const newProfile = {
-          id: crypto.randomUUID(),
-          name,
-          units: state.manual.units,
-          isDefault: false,
-          updatedAt: new Date().toISOString(),
-          measurements: {
-            height: "", weight: "",
-            neck: state.manual.values.neck || "",
-            chest: state.manual.values.chest || "",
-            waistBody: state.manual.values.waistBody || "",
-            shoulder: state.manual.values.shoulder || "",
-            sleeve: state.manual.values.sleeve || "",
-            bicep: "", wrist: "",
-            trouserWaist: state.manual.values.trouserWaist || "",
-            hip: state.manual.values.hip || "",
-            thigh: "", knee: "", ankle: "",
-            outseam: "", inseam: state.manual.values.inseam || "",
-            jacketLength: "",
-            notes: state.manual.values.notes || ""
-          }
-        };
+        const newProfile = seedProfile(name, false);
+        newProfile.units = state.manual.units;
+        newProfile.measurements = { ...seedMeasurements(), ...newProfile.measurements, ...state.manual.values };
+        newProfile.updatedAt = new Date().toISOString();
         upsertProfile(newProfile);
+
         measurementProfileName = newProfile.name;
         measurementProfileId = newProfile.id;
       }
@@ -1109,6 +1140,7 @@ function renderCustomiser(productId) {
     addToCart({
       productId: p.id,
       productName: p.name,
+      gender: p.gender,
       fabricId: f.id,
       fabricName: f.name,
       options: state.options,
@@ -1120,6 +1152,7 @@ function renderCustomiser(productId) {
   });
 }
 
+/* ---------- Not found ---------- */
 function renderNotFound() {
   mount(`
     <section class="card pad">
@@ -1130,28 +1163,21 @@ function renderNotFound() {
   `);
 }
 
-/* ---------------------- cart drawer UI ---------------------- */
+/* ---------- Cart drawer ---------- */
 const cartDrawer = $("#cartDrawer");
 const cartBackdrop = $("#cartBackdrop");
 
-function openCart() {
-  cartDrawer.classList.add("open");
-  cartDrawer.setAttribute("aria-hidden", "false");
-  renderCart();
-}
-function closeCart() {
-  cartDrawer.classList.remove("open");
-  cartDrawer.setAttribute("aria-hidden", "true");
-}
+function openCart() { cartDrawer.classList.add("open"); cartDrawer.setAttribute("aria-hidden", "false"); renderCart(); }
+function closeCart() { cartDrawer.classList.remove("open"); cartDrawer.setAttribute("aria-hidden", "true"); }
 function updateCartBadge() {
-  const cart = getCart();
-  const count = cart.reduce((sum, i) => sum + i.qty, 0);
+  const count = getCart().reduce((sum, i) => sum + i.qty, 0);
   $("#cartCount").textContent = String(count);
 }
 
 function renderCart() {
   const cart = getCart();
   const box = $("#cartItems");
+
   if (!cart.length) {
     box.innerHTML = `
       <div class="card pad" style="box-shadow:none;">
@@ -1170,6 +1196,7 @@ function renderCart() {
       <div class="top">
         <div>
           <div class="title">${escapeHtml(i.productName)}</div>
+          <div class="meta">Category: ${escapeHtml(i.gender || "—")}</div>
           <div class="meta">Fabric: ${escapeHtml(i.fabricName)} (${escapeHtml(i.fabricId)})</div>
           <div class="meta">Measurements: ${escapeHtml(i.measurementProfileName || "Not set")}</div>
         </div>
@@ -1185,12 +1212,12 @@ function renderCart() {
 
       <div class="row between">
         <div class="qty">
-          <button class="icon-btn" data-qtyminus="${i.id}" aria-label="Decrease qty">−</button>
+          <button class="icon-btn" data-qtyminus="${escapeAttr(i.id)}" aria-label="Decrease qty">−</button>
           <strong>${i.qty}</strong>
-          <button class="icon-btn" data-qtyplus="${i.id}" aria-label="Increase qty">+</button>
+          <button class="icon-btn" data-qtyplus="${escapeAttr(i.id)}" aria-label="Increase qty">+</button>
         </div>
         <div class="actions">
-          <button class="ghost" data-remove="${i.id}">Remove</button>
+          <button class="ghost" data-remove="${escapeAttr(i.id)}">Remove</button>
         </div>
       </div>
     </div>
@@ -1203,7 +1230,7 @@ function renderCart() {
   $$("[data-remove]").forEach(b => b.addEventListener("click", () => removeCartItem(b.dataset.remove)));
 }
 
-/* ---------------------- utilities ---------------------- */
+/* ---------- Utilities ---------- */
 function escapeHtml(str) {
   return String(str ?? "")
     .replaceAll("&", "&amp;")
@@ -1212,11 +1239,9 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
 }
-function escapeAttr(str) {
-  return escapeHtml(str).replaceAll("\n", " ");
-}
+function escapeAttr(str) { return escapeHtml(str).replaceAll("\n", " "); }
 
-/* ---------------------- init ---------------------- */
+/* ---------- Init ---------- */
 function init() {
   ensureDefaultProfile();
   updateCartBadge();
