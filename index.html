@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DorziGhor — Custom Tailoring (Men & Women)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/">
+        <span class="brand-mark">DG</span>
+        <span class="brand-text">
+          <strong>DorziGhor</strong>
+          <small>Sylheti heritage • Global tailoring</small>
+        </span>
+      </a>
+
+      <nav class="nav">
+        <a href="#/" data-nav>Home</a>
+        <a href="#/shop" data-nav>Shop</a>
+        <a href="#/fabrics" data-nav>Fabrics</a>
+        <a href="#/heritage" data-nav>Heritage</a>
+        <a href="#/how" data-nav>How it works</a>
+        <a href="#/measurements" data-nav>My Measurements</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="ghost" id="btnOpenCart" aria-label="Open cart">
+          <span class="icon">🛒</span>
+          <span>Cart</span>
+          <span class="pill" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="wrap">
+      <div id="app"></div>
+    </div>
+  </main>
+
+  <!-- Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" id="cartBackdrop"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Cart">
+      <div class="drawer-head">
+        <div>
+          <h3>Cart</h3>
+          <p class="muted" id="cartSubtext">Your custom orders</p>
+        </div>
+        <button class="icon-btn" id="btnCloseCart" aria-label="Close cart">✕</button>
+      </div>
+
+      <div class="drawer-body" id="cartItems"></div>
+
+      <div class="drawer-foot">
+        <div class="row between">
+          <span class="muted">Subtotal</span>
+          <strong id="cartTotal">£0</strong>
+        </div>
+        <button class="primary" id="btnCheckout">Checkout (demo)</button>
+        <p class="tiny muted">Demo checkout: saved in your browser (localStorage).</p>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>DorziGhor</strong>
+        <p class="muted small">Revolutionising tailoring — choose fabric, enter sizes, we stitch & deliver. Inspired by Sylhet, Bangladesh.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#/how">How it works</a>
+        <a href="#/fabrics">Fabric library</a>
+        <a href="#/heritage">Heritage</a>
+        <a href="#/measurements">Measurements</a>
+      </div>
+      <div class="muted small">© <span id="year"></span> DorziGhor</div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
